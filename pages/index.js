@@ -220,6 +220,7 @@ const ALL_NAV_ITEMS = [
   { id: 'Coaches',   icon: '👤', label: 'Coaches',  href: '/coaches' },
   { id: 'Rules',     icon: '📋', label: 'Rules',    href: '/rules' },
   { id: 'Timeline',  icon: '📜', label: 'Timeline', href: '/timeline' },
+  { id: 'FC27',      icon: '⚽', label: 'FC 27',    href: '/fc' },
   { id: 'Sync',      icon: '🔄', label: 'Sync' },
 ]
 
@@ -4775,6 +4776,7 @@ export default function App() {
           <div style={{ display: 'flex', gap: isMobile ? 8 : 16, paddingLeft: isMobile ? 0 : 16, flexShrink: 0, alignItems: 'center' }}>
             {!isMobile && (
               <>
+                <a href="/fc" style={{ color: C.muted, fontSize: 13, fontFamily: "'Oswald', sans-serif", letterSpacing: 1, textDecoration: 'none', whiteSpace: 'nowrap' }}>⚽ FC 27</a>
                 <a href="/coaches" style={{ color: C.muted, fontSize: 13, fontFamily: "'Oswald', sans-serif", letterSpacing: 1, textDecoration: 'none', whiteSpace: 'nowrap' }}>👤 COACHES</a>
                 <a href="/rules" style={{ color: C.muted, fontSize: 13, fontFamily: "'Oswald', sans-serif", letterSpacing: 1, textDecoration: 'none', whiteSpace: 'nowrap' }}>📋 RULES</a>
                 <a href="/timeline" style={{ color: C.muted, fontSize: 13, fontFamily: "'Oswald', sans-serif", letterSpacing: 1, textDecoration: 'none', whiteSpace: 'nowrap' }}>📜 TIMELINE</a>
