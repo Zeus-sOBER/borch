@@ -6,7 +6,7 @@ CREATE TABLE IF NOT EXISTS fc_seasons (
   name           text not null,
   -- How many games each drafted team plays against each other player.
   -- To change it before any result: update this, then reshuffle the schedule.
-  games_per_team int  not null default 1 CHECK (games_per_team BETWEEN 1 AND 10),
+  games_per_team int  not null default 2 CHECK (games_per_team BETWEEN 1 AND 10),
   is_current     boolean not null default false,
   created_at     timestamptz not null default now()
 );
