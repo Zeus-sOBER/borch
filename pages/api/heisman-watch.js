@@ -1,6 +1,7 @@
 import { createClient } from '@supabase/supabase-js';
 import Anthropic from '@anthropic-ai/sdk';
 import { google } from 'googleapis';
+import { aiRequest, getReplyText } from '../../lib/ai';
 
 // Create client inside handler — never at module level — so env var issues
 // don't cause a module-load crash that produces a 500 HTML page.
@@ -171,8 +172,7 @@ async function parseHeismanScreenshot(res, fileId) {
     // Ask Claude to read the Heisman Watch screen
     const anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
     const response = await anthropic.messages.create({
-      model: 'claude-sonnet-4-20250514',
-      max_tokens: 1000,
+      ...aiRequest('writer', 1000),
       messages: [{
         role: 'user',
         content: [
@@ -208,7 +208,7 @@ Rules:
       }],
     });
 
-    const rawText = response.content[0].text.replace(/```json|```/g, '').trim();
+    const rawText = getReplyText(response).replace(/```json|```/g, '').trim();
     const candidates = JSON.parse(rawText);
 
     if (!Array.isArray(candidates) || candidates.length === 0) {

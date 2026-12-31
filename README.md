@@ -50,6 +50,7 @@ borch/
 │       ├── media-center.js        Media center data endpoint
 │       └── cron/decay-old-events.js  Daily narrative weight decay
 ├── lib/
+│   ├── ai.js                 Claude model names and reply handling (change models here)
 │   ├── supabase.js           Database client helpers
 │   ├── narrative.js          Narrative engine — momentum, weight, context
 │   ├── drive.js              Google Drive/Sheets integration

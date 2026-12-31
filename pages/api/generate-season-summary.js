@@ -20,6 +20,7 @@
 import Anthropic from '@anthropic-ai/sdk';
 import { createClient } from '@supabase/supabase-js';
 import { getNarrativeContext, logNarrativeEvent } from '../../lib/narrative';
+import { aiRequest, getReplyText } from '../../lib/ai';
 
 const anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
 
@@ -125,12 +126,11 @@ WRITING INSTRUCTIONS:
 This is the document that lives forever in the dynasty archives. Make it worth reading in Season 10.`;
 
     const response = await anthropic.messages.create({
-      model: 'claude-sonnet-4-20250514',
-      max_tokens: 2000,
+      ...aiRequest('writer', 2000),
       messages: [{ role: 'user', content: prompt }]
     });
 
-    const summary = response.content[0].text;
+    const summary = getReplyText(response);
 
     // Extract headline
     const headlineLine = summary.split('\n').find(l => l.trim().length > 0) || '';

@@ -16,6 +16,7 @@ import Anthropic from '@anthropic-ai/sdk';
 import { createClient } from '@supabase/supabase-js';
 import { getNarrativeContext, logNarrativeEvent } from '../../lib/narrative';
 import { notifyNewArticle } from '../../lib/discord';
+import { aiRequest, getReplyText } from '../../lib/ai';
 
 const anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
 const supabase = createClient(
@@ -746,13 +747,12 @@ REQUIREMENTS:
     }
 
     const response = await anthropic.messages.create({
-      model: 'claude-sonnet-4-20250514',
-      max_tokens: 1800,
+      ...aiRequest('writer', 1800),
       system: systemPrompt,
       messages: [{ role: 'user', content: userPrompt }]
     });
 
-    const article = response.content[0].text;
+    const article = getReplyText(response);
 
     // ── Save to articles table ────────────────────────────────────────────
     const title = articleType === 'matchup-preview'
