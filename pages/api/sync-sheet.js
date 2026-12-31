@@ -24,6 +24,7 @@
 import { fetchSheetTabAsCsv } from '../../lib/drive'
 import { createClient } from '@supabase/supabase-js'
 import Anthropic from '@anthropic-ai/sdk'
+import { aiRequest, getReplyText } from '../../lib/ai'
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL,
@@ -231,12 +232,11 @@ TEAM NAME RULES:
 - Use clean standard names — no "University of X" prefix forms`
 
   const response = await anthropic.messages.create({
-    model:      'claude-sonnet-4-20250514',
-    max_tokens: 8000,
+    ...aiRequest('writer', 8000),
     messages:   [{ role: 'user', content: prompt }],
   })
 
-  const raw    = response.content[0].text
+  const raw    = getReplyText(response)
   const stripped = raw.replace(/```json|```/g, '').trim()
   const jsonMatch = stripped.match(/\{[\s\S]*\}/)
   if (!jsonMatch) throw new Error('No JSON in AI response: ' + stripped.slice(0, 200))

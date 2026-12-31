@@ -2,6 +2,7 @@ import Anthropic from '@anthropic-ai/sdk';
 import { createClient } from '@supabase/supabase-js';
 import { google } from 'googleapis';
 import { logNarrativeEvent, analyzeGame } from '../../lib/narrative';
+import { aiRequest, getReplyText } from '../../lib/ai';
 
 const anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
 const supabase = createClient(
@@ -375,12 +376,11 @@ TEAM NAME RULES (apply consistently):
 - Use clean standard names — no "University of X" prefix forms`;
 
   const response = await anthropic.messages.create({
-    model: 'claude-sonnet-4-20250514',
-    max_tokens: 8000,
+    ...aiRequest('writer', 8000),
     messages: [{ role: 'user', content: prompt }]
   });
 
-  const parsed = extractJson(response.content[0].text);
+  const parsed = extractJson(getReplyText(response));
   parsed.source = 'schedule_doc';
   return parsed;
 }
@@ -434,8 +434,7 @@ Rules:
 - Only include games that are fully visible — skip any cut-off rows at the bottom`;
 
   const response = await anthropic.messages.create({
-    model: 'claude-sonnet-4-20250514',
-    max_tokens: 2000,
+    ...aiRequest('writer', 2000),
     messages: [{
       role: 'user',
       content: [
@@ -445,7 +444,7 @@ Rules:
     }]
   });
 
-  const parsed = extractJson(response.content[0].text);
+  const parsed = extractJson(getReplyText(response));
   parsed.source = 'schedule_image';
   return parsed;
 }
@@ -505,12 +504,11 @@ Only include arrays that have actual data. Empty arrays are fine for sections wi
 Match team names to the known human coaches where possible.`;
 
   const response = await anthropic.messages.create({
-    model: 'claude-sonnet-4-20250514',
-    max_tokens: 2000,
+    ...aiRequest('writer', 2000),
     messages: [{ role: 'user', content: prompt }]
   });
 
-  const parsed = extractJson(response.content[0].text);
+  const parsed = extractJson(getReplyText(response));
   parsed.source = 'gdoc';
   return parsed;
 }
@@ -620,8 +618,7 @@ For "playoff_bracket": { "teams": [], "round": "" }
 Only include arrays that have actual extracted data.`;
 
   const response = await anthropic.messages.create({
-    model: 'claude-sonnet-4-20250514',
-    max_tokens: 2000,
+    ...aiRequest('writer', 2000),
     messages: [{
       role: 'user',
       content: [
@@ -634,7 +631,7 @@ Only include arrays that have actual extracted data.`;
     }]
   });
 
-  const parsed = extractJson(response.content[0].text);
+  const parsed = extractJson(getReplyText(response));
   parsed.source = 'image';
   return parsed;
 }
@@ -887,8 +884,7 @@ Respond with ONLY valid JSON:
 }`;
 
   const response = await anthropic.messages.create({
-    model: 'claude-opus-4-5',
-    max_tokens: 4096,
+    ...aiRequest('stats', 4096),
     messages: [{
       role: 'user',
       content: [{
@@ -901,7 +897,7 @@ Respond with ONLY valid JSON:
     }],
   });
 
-  const raw = response.content[0]?.text || '';
+  const raw = getReplyText(response, '');
   const jsonMatch = raw.match(/\{[\s\S]*\}/);
   if (!jsonMatch) throw new Error('No JSON in team stats response');
   const parsed = JSON.parse(jsonMatch[0]);

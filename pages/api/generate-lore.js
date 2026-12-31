@@ -14,6 +14,7 @@
  */
 
 import { getNarrativeContext, logNarrativeEvent } from '../../lib/narrative';
+import { aiRequest, getReplyText } from '../../lib/ai';
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).end();
@@ -130,14 +131,13 @@ If any of these moments are upsets, extensions of win/loss streaks, or rivalry r
         'anthropic-version': '2023-06-01',
       },
       body: JSON.stringify({
-        model: 'claude-sonnet-4-20250514',
-        max_tokens: 1400,
+        ...aiRequest('writer', 1400),
         messages: [{ role: 'user', content: prompt }],
       }),
     });
 
     const data = await claudeRes.json();
-    const loreText = data.content?.map(c => c.text || '').join('') || '';
+    const loreText = getReplyText(data);
 
     // ── Extract a headline from the first line for the narrative title ──────
     const titleLine = loreText.split('\n').find(l => l.trim().length > 0) || '';
