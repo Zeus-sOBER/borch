@@ -93,6 +93,7 @@ const NAV = [
   { href: '/fc',          icon: '📊', label: 'Standings' },
   { href: '/fc/schedule', icon: '📅', label: 'Schedule' },
   { href: '/fc/results',  icon: '⚽', label: 'Result' },
+  { href: '/fc/articles', icon: '📰', label: 'Articles' },
   { href: '/fc/draft',    icon: '📋', label: 'Draft' },
   { href: '/fc/manage',   icon: '⚙️', label: 'Manage', commissioner: true },
 ]
