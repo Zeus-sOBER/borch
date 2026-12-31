@@ -93,7 +93,7 @@ A separate league in the same app. It uses its own `fc_` tables and `/api/fc` ro
 1. Run `database/fc-league.sql` once in the Supabase SQL Editor.
 2. Set `COMMISSIONER_PIN` in Vercel and redeploy. FC writes have no default PIN and stay off until it is set.
 
-Each drafted team plays `fc_seasons.games_per_team` games (default 1) against each other player. Players can enter results for their own games with a personal key; everything else needs the PIN. Run the tests with `npm test`.
+Each drafted team plays `fc_seasons.games_per_team` games (default 2) against each other player. Players can enter results for their own games with a personal key; everything else needs the PIN. Run the tests with `npm test`.
 
 ## Environment Variables
 
