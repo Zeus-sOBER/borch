@@ -50,6 +50,7 @@ borch/
 │       ├── media-center.js        Media center data endpoint
 │       └── cron/decay-old-events.js  Daily narrative weight decay
 ├── lib/
+│   ├── ai.js                 Claude model names and reply handling (change models here)
 │   ├── supabase.js           Database client helpers
 │   ├── narrative.js          Narrative engine — momentum, weight, context
 │   ├── drive.js              Google Drive/Sheets integration
@@ -84,6 +85,17 @@ borch/
 **URL Hash Routing** — Shareable tab links like `yoursite.com/#standings`.
 
 **Setup Wizard** — `/setup` walks new commissioners through health check, league identity, and first coach creation.
+
+## FC 27 League
+
+A separate league in the same app. It uses its own `fc_` tables and `/api/fc` routes and shares nothing with the NCAA tables.
+
+1. Run `database/fc-league.sql` once in the Supabase SQL Editor.
+2. Set `COMMISSIONER_PIN` in Vercel and redeploy. FC writes have no default PIN and stay off until it is set.
+3. For AI articles, run `database/fc-articles.sql` after it. `/fc/articles` uses the existing `ANTHROPIC_API_KEY`.
+4. To post FC articles to Discord, set `FC_DISCORD_WEBHOOK_URL` to a channel's webhook, or `FC_DISCORD_USE_MAIN=true` to use the NCAA channel. With neither, FC articles stay on the site only.
+
+Each drafted team plays `fc_seasons.games_per_team` games (default 2) against each other player. Players can enter results for their own games with a personal key; everything else needs the PIN. Run the tests with `npm test`.
 
 ## Environment Variables
 

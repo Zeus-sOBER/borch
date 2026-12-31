@@ -13,6 +13,7 @@
 
 import Anthropic from '@anthropic-ai/sdk'
 import { createClient } from '@supabase/supabase-js'
+import { aiRequest, getReplyText } from '../../lib/ai'
 
 const anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY })
 
@@ -109,8 +110,7 @@ export default async function handler(req, res) {
   let aiError = null
   try {
     const aiRes = await anthropic.messages.create({
-      model: 'claude-3-5-haiku-20241022',
-      max_tokens: 4000,
+      ...aiRequest('quick', 4000),
       messages: [{
         role: 'user',
         content: `Write Dynasty Timeline entries for Season ${season} of a college football dynasty league.
@@ -127,7 +127,7 @@ Return ONLY a JSON array, same order as the games:
 [{"title":"short headline","summary":"one sentence","weight":3,"tags":["tag"]}]`,
       }],
     })
-    const raw   = aiRes.content[0].text.replace(/```json|```/g, '').trim()
+    const raw   = getReplyText(aiRes).replace(/```json|```/g, '').trim()
     const match = raw.match(/\[[\s\S]*\]/)
     if (match) narratives = JSON.parse(match[0])
     else aiError = 'AI response was not valid JSON — using fallback titles'

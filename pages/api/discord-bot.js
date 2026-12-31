@@ -10,6 +10,7 @@
  */
 
 import { createClient } from '@supabase/supabase-js'
+import { aiRequest, getReplyText } from '../../lib/ai'
 import {
   standingsEmbed,
   scoresEmbed,
@@ -351,8 +352,8 @@ async function cmdHotTake() {
         'anthropic-version': '2023-06-01',
       },
       body: JSON.stringify({
-        model: 'claude-sonnet-4-20250514',
-        max_tokens: 150,
+        ...aiRequest('quick', 150),
+        thinking: { type: 'disabled' }, // Discord drops replies that take over 3 seconds
         messages: [{
           role: 'user',
           content: `You're a college football hot take artist for a dynasty league. Generate ONE spicy, provocative hot take (2-3 sentences max) based on this league data. Be bold, be controversial, pick sides. No hedging.\n\n${context}`,
@@ -360,7 +361,7 @@ async function cmdHotTake() {
       }),
     })
     const aiData = await aiRes.json()
-    const take = aiData.content?.[0]?.text || 'The dynasty never sleeps. Neither should your trash talk.'
+    const take = getReplyText(aiData, 'The dynasty never sleeps. Neither should your trash talk.')
 
     return {
       embeds: [{

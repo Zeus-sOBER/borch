@@ -1,5 +1,6 @@
 import { logNarrativeEvent, analyzeGame } from '../../lib/narrative';
 import { notifyBigMoment } from '../../lib/discord';
+import { aiRequest, getReplyText } from '../../lib/ai';
 
 // Simple in-memory Twitch token cache (avoids re-fetching every scan)
 let cachedTwitchToken = null
@@ -63,8 +64,7 @@ Return this exact structure (use null for fields you cannot determine):
         'anthropic-version': '2023-06-01',
       },
       body: JSON.stringify({
-        model: 'claude-sonnet-4-20250514',
-        max_tokens: 1500,
+        ...aiRequest('writer', 1500),
         messages: [{
           role: 'user',
           content: [
@@ -76,7 +76,7 @@ Return this exact structure (use null for fields you cannot determine):
     })
 
     const claudeData = await claudeRes.json()
-    const raw = claudeData.content?.map(c => c.text || '').join('') || ''
+    const raw = getReplyText(claudeData)
     const analysis = JSON.parse(raw.replace(/```json|```/g, '').trim())
 
     // ── Smart scan: detect menu/loading screens and skip saving ──────────

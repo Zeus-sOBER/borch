@@ -13,6 +13,7 @@ export const config = { api: { bodyParser: { sizeLimit: '10mb' } } }
 import Anthropic from '@anthropic-ai/sdk'
 import { createClient } from '@supabase/supabase-js'
 import { logNarrativeEvent, analyzeGame } from '../../lib/narrative'
+import { aiRequest, getReplyText } from '../../lib/ai'
 
 const anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY })
 
@@ -77,8 +78,7 @@ export default async function handler(req, res) {
     let detectedType = typeHint || null
     if (!detectedType) {
       const detectResponse = await anthropic.messages.create({
-        model: 'claude-sonnet-4-5',
-        max_tokens: 200,
+        ...aiRequest('writer', 200),
         messages: [{
           role: 'user',
           content: [
@@ -87,7 +87,7 @@ export default async function handler(req, res) {
           ],
         }],
       })
-      detectedType = (detectResponse.content[0]?.text || 'unknown').trim().toLowerCase()
+      detectedType = getReplyText(detectResponse, 'unknown').trim().toLowerCase()
     }
 
     // Step 2: Parse the screenshot based on type
@@ -112,8 +112,7 @@ For stats: { "type": "stats", "summary": "...", "players": [{ "name": "...", "te
 For other types, use the most appropriate structure above.`
 
     const parseResponse = await anthropic.messages.create({
-      model: 'claude-sonnet-4-5',
-      max_tokens: 4000,
+      ...aiRequest('writer', 4000),
       messages: [{
         role: 'user',
         content: [
@@ -123,7 +122,7 @@ For other types, use the most appropriate structure above.`
       }],
     })
 
-    const parsed = extractJson(parseResponse.content[0]?.text || '{}')
+    const parsed = extractJson(getReplyText(parseResponse, '{}'))
 
     // If preview mode, return parsed data without saving
     if (preview) {

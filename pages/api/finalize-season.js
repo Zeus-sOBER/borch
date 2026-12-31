@@ -17,6 +17,7 @@
 import Anthropic from '@anthropic-ai/sdk'
 import { createClient } from '@supabase/supabase-js'
 import { logNarrativeEvent } from '../../lib/narrative'
+import { aiRequest, getReplyText } from '../../lib/ai'
 
 const anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY })
 
@@ -158,12 +159,11 @@ Tags options: upset, blowout, close, shutout, rivalry, bowl, cfp, championship, 
     let narrativeError = null
     try {
       const aiRes = await anthropic.messages.create({
-        model: 'claude-3-5-haiku-20241022',
-        max_tokens: 3000,
+        ...aiRequest('quick', 3000),
         messages: [{ role: 'user', content: narrativePrompt }],
       })
 
-      const raw = aiRes.content[0].text.replace(/```json|```/g, '').trim()
+      const raw = getReplyText(aiRes).replace(/```json|```/g, '').trim()
       const match = raw.match(/\[[\s\S]*\]/)
       if (!match) throw new Error('AI did not return valid JSON array')
 
@@ -264,12 +264,11 @@ Write 600-900 words. Include:
 - Tone: ESPN 30-for-30 documentary narrator — cinematic, earned, factual`
 
     const aiSummary = await anthropic.messages.create({
-      model: 'claude-sonnet-4-20250514',
-      max_tokens: 2000,
+      ...aiRequest('writer', 2000),
       messages: [{ role: 'user', content: summaryPrompt }],
     })
 
-    const summaryText = aiSummary.content[0].text
+    const summaryText = getReplyText(aiSummary)
     const headline = summaryText.split('\n').find(l => l.trim())?.replace(/^#+\s*|\*+/g, '').trim().substring(0, 150)
       || `Season ${season} — The Dynasty Chronicle`
 

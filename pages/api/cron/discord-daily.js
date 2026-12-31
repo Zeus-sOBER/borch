@@ -10,6 +10,7 @@
 
 import { createClient } from '@supabase/supabase-js'
 import { hotTakeEmbed } from '../../../lib/discord-embeds'
+import { aiRequest, getReplyText } from '../../../lib/ai'
 
 function getDb() {
   return createClient(process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY)
@@ -77,8 +78,7 @@ export default async function handler(req, res) {
           'anthropic-version': '2023-06-01',
         },
         body: JSON.stringify({
-          model: 'claude-sonnet-4-20250514',
-          max_tokens: 200,
+          ...aiRequest('writer', 200),
           messages: [{
             role: 'user',
             content: `You're a college football hot take artist for a dynasty league called "${settings.league_name || 'Dynasty Universe'}". Generate ONE spicy, provocative hot take (2-3 sentences max) based on the league data below. Be bold, pick a side, make it debatable. Reference specific teams and records. No hedging, no "time will tell."\n\n${context}`,
@@ -86,7 +86,7 @@ export default async function handler(req, res) {
         }),
       })
       const aiData = await aiRes.json()
-      take = aiData.content?.[0]?.text || take
+      take = getReplyText(aiData, take)
     } catch (err) {
       console.error('[discord-daily] AI error:', err.message)
     }
